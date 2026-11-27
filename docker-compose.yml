@@ -1,0 +1,74 @@
+version: '3.8'
+
+services:
+  # Paperclip Governance Server
+  paperclip:
+    image: paperclipai/server:latest
+    container_name: universal-ai-paperclip
+    ports:
+      - "${PAPERCLIP_PORT:-3001}:3001"
+    environment:
+      - PORT=${PAPERCLIP_PORT:-3001}
+      - DATABASE_URL=postgresql://postgres:${POSTGRES_PASSWORD:-postgres}@db:5432/paperclip
+      - REDIS_URL=redis://redis:6379
+      - NODE_ENV=production
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3001/api/liveness"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - universal-ai-network
+    volumes:
+      - paperclip-data:/home/node/.paperclip
+
+  # PostgreSQL Database
+  db:
+    image: postgres:15-alpine
+    container_name: universal-ai-db
+    environment:
+      - POSTGRES_DB=paperclip
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-postgres}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - universal-ai-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # Redis Cache
+  redis:
+    image: redis:7-alpine
+    container_name: universal-ai-redis
+    command: redis-server --appendonly yes
+    volumes:
+      - redis-data:/data
+    networks:
+      - universal-ai-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+
+volumes:
+  paperclip-data:
+  postgres-data:
+  redis-data:
+
+networks:
+  universal-ai-network:
+    driver: bridge
