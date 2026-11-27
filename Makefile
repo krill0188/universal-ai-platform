@@ -75,10 +75,10 @@ logs: ## Paperclip 로그 확인
 	docker-compose -f $(COMPOSE_FILE) logs -f paperclip
 
 paperclip-status: ## Paperclip 상태 확인
-	@curl -s http://localhost:$(PAPERCLIP_PORT:-3001)/api/liveness | jq .
+	@curl -s http://localhost:$(PAPERCLIP_PORT:-7979)/api/liveness | jq .
 
 paperclip-companies: ## Paperclip 조직 목록
-	@curl -s http://localhost:$(PAPERCLIP_PORT:-3001)/api/companies | jq .
+	@curl -s http://localhost:$(PAPERCLIP_PORT:-7979)/api/companies | jq .
 
 # -----------------------------------------------------------------------------
 # 데몬 관리
@@ -88,7 +88,7 @@ daemon-start: ## Paperclip 게이트웨이 데몬 시작
 	cd $(PROJECT_PATH) && nohup python3 .hermes/governance/telegram_paperclip_gateway.py \
 		--bot-token "$$TELEGRAM_ALERT_BOT_TOKEN" \
 		--chat-id "$$TELEGRAM_CHAT_ID" \
-		--company-id "$$(curl -s http://localhost:3001/api/companies | jq -r '.[] | select(.name=="$(PROJECT_NAME)") | .id')" \
+		--company-id "$$(curl -s http://localhost:7979/api/companies | jq -r '.[] | select(.name=="$(PROJECT_NAME)") | .id')" \
 		--project "$(PROJECT_NAME)" \
 		--mode daemon --interval 60 > ~/paperclip_gateway.log 2>&1 &
 	@echo "$(GREEN)✅ 데몬 시작됨 (PID: $$!)$(NC)"
@@ -118,7 +118,7 @@ verify: ## 설치 검증
 status: ## 전체 상태 확인
 	@echo "$(GREEN)=== System Status ===$(NC)"
 	@echo "$(YELLOW)Docker:$(NC)" && docker-compose ps
-	@echo "$(YELLOW)Paperclip:$(NC)" && curl -s http://localhost:3001/api/liveness | jq -r '.status'
+	@echo "$(YELLOW)Paperclip:$(NC)" && curl -s http://localhost:7979/api/liveness | jq -r '.status'
 	@echo "$(YELLOW)Crons:$(NC)" && crontab -l | grep -c self-learning || echo "0"
 	@echo "$(YELLOW)Project:$(NC)" && ls -la $(PROJECT_PATH)/.hermes/governance/ 2>/dev/null | head -10
 
