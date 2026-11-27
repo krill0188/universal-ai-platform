@@ -1,0 +1,24 @@
+# Hermes Runtime Dockerfile
+FROM python:3.11-slim
+
+# 시스템 의존성
+RUN apt-get update && apt-get install -y \
+    git \
+    curl \
+    nodejs \
+    npm \
+    && rm -rf /var/lib/apt/lists/*
+
+# Hermes 설치
+RUN pip install --no-cache-dir hermes-agent
+
+# 작업 디렉토리
+WORKDIR /workspace
+
+# 환경변수
+ENV HERMES_CONFIG_PATH=/workspace/.hermes/config.yaml
+ENV PYTHONPATH=/workspace/.hermes/lib
+
+# 엔트리포인트
+ENTRYPOINT ["hermes"]
+CMD ["--help"]

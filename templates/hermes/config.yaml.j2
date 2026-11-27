@@ -1,0 +1,114 @@
+model:
+  default: nvidia/nemotron-3-ultra-550b-a55b
+  provider: nvidia
+  base_url: https://integrate.api.nvidia.com/v1
+  api_key: {{ nim_key_1 }}
+
+providers:
+  codex-lb:
+    name: codex-lb
+    base_url: "http://127.0.0.1:2455/v1"
+    transport: openai_chat
+
+fallback_providers:
+  # Tier 1: NVIDIA NIM (Primary - 3 keys)
+  - provider: nvidia
+    model: nvidia/nemotron-3-ultra-550b-a55b
+    base_url: https://integrate.api.nvidia.com/v1
+    api_key: {{ nim_key_1 }}
+  - provider: nvidia
+    model: nvidia/nemotron-3-ultra-550b-a55b
+    base_url: https://integrate.api.nvidia.com/v1
+    api_key: {{ nim_key_2 }}
+  - provider: nvidia
+    model: nvidia/nemotron-3-ultra-550b-a55b
+    base_url: https://integrate.api.nvidia.com/v1
+    api_key: {{ nim_key_3 }}
+
+  # Tier 2: OpenRouter Free Models (3 keys × 5 models = 15 free models)
+  - provider: openrouter
+    model: openrouter/nvidia/nemotron-3-ultra-550b-a55b:free
+    base_url: https://openrouter.ai/api/v1
+    api_key: {{ or_key_1 }}
+  - provider: openrouter
+    model: openrouter/nvidia/nemotron-3-ultra-550b-a55b:free
+    base_url: https://openrouter.ai/api/v1
+    api_key: {{ or_key_2 }}
+  - provider: openrouter
+    model: openrouter/nvidia/nemotron-3-ultra-550b-a55b:free
+    base_url: https://openrouter.ai/api/v1
+    api_key: {{ or_key_3 }}
+  - provider: openrouter
+    model: thinkingmachines/inkling-small:free
+    base_url: https://openrouter.ai/api/v1
+    api_key: {{ or_key_1 }}
+  - provider: openrouter
+    model: qwen/qwen3.8-27b:free
+    base_url: https://openrouter.ai/api/v1
+    api_key: {{ or_key_2 }}
+  - provider: openrouter
+    model: google/gemma-4-31b-it:free
+    base_url: https://openrouter.ai/api/v1
+    api_key: {{ or_key_3 }}
+  - provider: openrouter
+    model: nvidia/nemotron-3-super-120b-a12b:free
+    base_url: https://openrouter.ai/api/v1
+    api_key: {{ or_key_1 }}
+  - provider: openrouter
+    model: nvidia/nemotron-3.5-lightning:free
+    base_url: https://openrouter.ai/api/v1
+    api_key: {{ or_key_2 }}
+  - provider: openrouter
+    model: poolside/laguna-s-2.1:free
+    base_url: https://openrouter.ai/api/v1
+    api_key: {{ or_key_3 }}
+  - provider: openrouter
+    model: nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free
+    base_url: https://openrouter.ai/api/v1
+    api_key: {{ or_key_1 }}
+  - provider: openrouter
+    model: google/gemma-4-26b-a4b-it:free
+    base_url: https://openrouter.ai/api/v1
+    api_key: {{ or_key_2 }}
+  - provider: openrouter
+    model: openrouter/free
+    base_url: https://openrouter.ai/api/v1
+    api_key: {{ or_key_3 }}
+
+  # Tier 3: NVIDIA NIM Additional Models (3 keys)
+  - provider: nvidia
+    model: nvidia/nemotron-3-super-120b-a12b
+    base_url: https://integrate.api.nvidia.com/v1
+    api_key: {{ nim_key_1 }}
+  - provider: nvidia
+    model: nvidia/nemotron-3.5-super-vl-120b-a12b
+    base_url: https://integrate.api.nvidia.com/v1
+    api_key: {{ nim_key_2 }}
+  - provider: nvidia
+    model: nvidia/nemotron-3.5-lightning-30b-a3b
+    base_url: https://integrate.api.nvidia.com/v1
+    api_key: {{ nim_key_3 }}
+  - provider: nvidia
+    model: nvidia/nemotron-3.5-embed-8b
+    base_url: https://integrate.api.nvidia.com/v1
+    api_key: {{ nim_key_3 }}
+  - provider: nvidia
+    model: nvidia/nemotron-3.5-rerank-8b
+    base_url: https://integrate.api.nvidia.com/v1
+    api_key: {{ nim_key_2 }}
+
+auxiliary:
+  free_only: true
+  openrouter_model: thinkingmachines/inkling-small:free
+
+providers:
+  codex-lb:
+    name: codex-lb
+    base_url: "http://127.0.0.1:2455/v1"
+    transport: openai_chat
+
+model:
+  default: nvidia/nemotron-3-ultra-550b-a55b
+  provider: nvidia
+  base_url: https://integrate.api.nvidia.com/v1
+  api_key: {{ nim_key_1 }}

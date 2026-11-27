@@ -1,0 +1,78 @@
+# docker-compose.override.yml
+# 로컬 개발 환경용 오버라이드 설정
+# 복사 후 수정: cp docker-compose.override.yml.example docker-compose.override.yml
+
+version: '3.8'
+
+services:
+  # Paperclip 개발용 설정
+  paperclip:
+    # 소스 코드 마운트 (핫 리로드용)
+    volumes:
+      - ./paperclip-source:/app:cached
+      - paperclip-data:/home/node/.paperclip
+    # 개발용 포트 추가
+    ports:
+      - "3001:3001"
+      - "9229:9229"  # Node.js 디버그 포트
+    environment:
+      - NODE_ENV=development
+      - DEBUG=paperclip:*
+      - LOG_LEVEL=debug
+    # 개발용 명령어 오버라이드
+    command: npm run dev
+    # 리소스 제한 완화
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+        reservations:
+          memory: 1G
+
+  # PostgreSQL 개발용 설정
+  db:
+    ports:
+      - "5432:5432"  # 호스트에서 직접 접근 가능
+    environment:
+      - POSTGRES_DB=paperclip
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=devpassword  # 개발용 간단한 비밀번호
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./init-scripts:/docker-entrypoint-initdb.d:ro  # 초기화 스크립트 마운트
+
+  # Redis 개발용 설정
+  redis:
+    ports:
+      - "6379:6379"  # 호스트에서 직접 접근 가능
+    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
+
+# 개발용 추가 서비스 (선택사항)
+# services:
+#   # 로컬스택 (AWS 모킹)
+#   localstack:
+#     image: localstack/localstack:latest
+#     ports:
+#       - "4566:4566"
+#     environment:
+#       - SERVICES=s3,dynamodb
+#     volumes:
+#       - localstack-data:/var/lib/localstack
+
+#   # 메일호그 (이메일 테스트)
+#   mailhog:
+#     image: mailhog/mailhog:latest
+#     ports:
+#       - "1025:1025"  # SMTP
+#       - "8025:8025"  # Web UI
+
+# 개발용 볼륨
+volumes:
+  postgres-data:
+  redis-data:
+  # localstack-data:
+
+# 개발용 네트워크
+networks:
+  universal-ai-network:
+    driver: bridge

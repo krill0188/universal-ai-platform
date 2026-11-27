@@ -1,0 +1,164 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+env:
+  PROJECT_NAME: universal-ai-platform
+  PYTHON_VERSION: '3.11'
+  NODE_VERSION: '18'
+
+jobs:
+  # 코드 품질 검사
+  lint:
+    name: Code Quality
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: 'pip'
+      
+      - name: Install dependencies
+        run: |
+          pip install --upgrade pip
+          pip install black isort ruff mypy pytest pytest-cov
+          pip install -e .[dev] 2>/dev/null || true
+      
+      - name: Run black
+        run: black --check scripts/ lib/ templates/
+      
+      - name: Run isort
+        run: isort --check-only scripts/ lib/
+      
+      - name: Run ruff
+        run: ruff check scripts/ lib/
+      
+      - name: Run mypy
+        run: mypy scripts/ lib/ --ignore-missing-imports
+
+  # 단위 테스트
+  test:
+    name: Unit Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: 'pip'
+      
+      - name: Install dependencies
+        run: |
+          pip install --upgrade pip
+          pip install pytest pytest-cov pytest-mock
+          pip install -e .[dev] 2>/dev/null || true
+      
+      - name: Run tests
+        run: |
+          pytest tests/ -v --cov=lib --cov=scripts --cov-report=xml --cov-report=term-missing
+      
+      - name: Upload coverage
+        uses: codecov/codecov-action@v4
+        with:
+          files: ./coverage.xml
+          flags: unittests
+
+  # Docker 빌드 테스트
+  docker-build:
+    name: Docker Build Test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Build Docker images
+        run: |
+          docker-compose build --no-cache
+      
+      - name: Test Paperclip startup
+        run: |
+          docker-compose up -d
+          sleep 30
+          curl -f http://localhost:3001/api/liveness
+          docker-compose down
+
+  # 문서 검증
+  docs:
+    name: Documentation Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Check markdown links
+        uses: gaurav-nelson/github-action-markdown-link-check@v1
+        with:
+          config-file: '.markdown-link-check.config.json'
+
+  # 보안 스캔
+  security:
+    name: Security Scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Run pip-audit
+        run: |
+          pip install pip-audit
+          pip-audit --desc --format=json --output=pip-audit.json || true
+      
+      - name: Run npm audit
+        run: |
+          npm audit --audit-level=high --json > npm-audit.json || true
+      
+      - name: Run Trivy (Docker)
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: 'fs'
+          scan-ref: '.'
+          format: 'sarif'
+          output: 'trivy-results.sarif'
+      
+      - name: Upload Trivy results
+        uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with:
+          sarif_file: 'trivy-results.sarif'
+
+  # 릴리즈 준비
+  release:
+    name: Prepare Release
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: [lint, test, docker-build, docs, security]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      
+      - name: Generate Changelog
+        uses: conventional-changelog/action@v3
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          version-file: VERSION
+      
+      - name: Create Release
+        uses: softprops/action-gh-release@v1
+        with:
+          generate_release_notes: true
+          files: |
+            dist/*.tar.gz
+            dist/*.whl
+
+# 병합 보호 규칙 (branch protection settings에서 설정 권장)
+# - Require status checks to pass before merging
+# - Require pull request reviews before merging
+# - Require status checks to pass before merging
+# - Require branches to be up to date before merging

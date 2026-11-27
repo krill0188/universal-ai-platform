@@ -1,0 +1,65 @@
+bots:
+  researcher:
+    token: {{ researcher_bot_token }}
+    username: "agent_resear_BOT"
+    role: "researcher"
+    purpose: "research_analysis"
+    permissions: ["send_message", "receive_commands", "web_search", "paper_fetch"]
+    chat_ids: ["{{ chat_id }}"]
+    commands:
+      - "/search <query>"
+      - "/paper <arxiv_id>"
+      - "/summarize <url>"
+      - "/trend <topic>"
+
+  architect:
+    token: {{ architect_bot_token }}
+    username: "agent_archi_bot"
+    role: "architect"
+    purpose: "system_design"
+    permissions: ["send_message", "receive_commands", "diagram_gen", "spec_review"]
+    chat_ids: ["{{ chat_id }}"]
+    commands:
+      - "/design <requirement>"
+      - "/review <spec>"
+      - "/diagram <type>"
+      - "/adr <title>"
+
+  coder:
+    token: {{ coder_bot_token }}
+    username: "agent_coders_BOT"
+    role: "coder"
+    purpose: "implementation"
+    permissions: ["send_message", "receive_commands", "code_gen", "code_review", "debug"]
+    chat_ids: ["{{ chat_id }}"]
+    commands:
+      - "/code <spec>"
+      - "/review <pr_url>"
+      - "/fix <error>"
+      - "/refactor <file>"
+
+  reviewer:
+    token: {{ reviewer_bot_token }}
+    username: "agent_reviewe_BOT"
+    role: "reviewer"
+    purpose: "quality_assurance"
+    permissions: ["send_message", "receive_commands", "code_review", "security_scan", "approve"]
+    chat_ids: ["{{ chat_id }}"]
+    commands:
+      - "/review <pr_url>"
+      - "/security <file>"
+      - "/approve <pr_id>"
+      - "/reject <pr_id> <reason>"
+
+  tester:
+    token: {{ tester_bot_token }}
+    username: "agent_testers_BOT"
+    role: "tester"
+    purpose: "test_validation"
+    permissions: ["send_message", "receive_commands", "test_gen", "test_run", "coverage"]
+    chat_ids: ["{{ chat_id }}"]
+    commands:
+      - "/test <spec>"
+      - "/coverage <project>"
+      - "/e2e <scenario>"
+      - "/bench <target>"

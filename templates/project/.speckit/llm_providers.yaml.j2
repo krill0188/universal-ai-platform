@@ -1,0 +1,43 @@
+profiles:
+  coder:
+    model: {{ coder_model }}
+    provider: openrouter
+  architect:
+    model: {{ architect_model }}
+    provider: openrouter
+  researcher:
+    model: {{ researcher_model }}
+    provider: openrouter
+  reviewer:
+    model: {{ reviewer_model }}
+    provider: openrouter
+  tester:
+    model: {{ tester_model }}
+    provider: openrouter
+  orchestrator:
+    model: {{ orchestrator_model }}
+    provider: openrouter
+  planner:
+    model: {{ planner_model }}
+    provider: openrouter
+  docwriter:
+    model: {{ docwriter_model }}
+    provider: openrouter
+  memorykeeper:
+    model: {{ memorykeeper_model }}
+    provider: nvidia
+
+routing_rules:
+  coder: {primary: {{ coder_model }}, fallback: [{{ researcher_model }}, {{ orchestrator_model }}]}
+  architect: {primary: {{ architect_model }}, fallback: [{{ orchestrator_model }}, {{ coder_model }}]}
+  researcher: {primary: {{ researcher_model }}, fallback: [{{ architect_model }}, {{ orchestrator_model }}]}
+  orchestrator: {primary: {{ orchestrator_model }}, fallback: [{{ architect_model }}, {{ coder_model }}]}
+  planner: {primary: {{ planner_model }}, fallback: [{{ orchestrator_model }}, {{ researcher_model }}]}
+  reviewer: {primary: {{ reviewer_model }}, fallback: [{{ coder_model }}, {{ researcher_model }}]}
+  tester: {primary: {{ tester_model }}, fallback: [{{ architect_model }}, {{ coder_model }}]}
+  docwriter: {primary: {{ docwriter_model }}, fallback: [{{ coder_model }}, {{ researcher_model }}]}
+  memorykeeper: {primary: {{ memorykeeper_model }}, fallback: [{{ orchestrator_model }}]}
+
+defaults:
+  provider: openrouter
+  free_only: true

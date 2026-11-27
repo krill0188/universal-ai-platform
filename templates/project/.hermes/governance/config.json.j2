@@ -1,0 +1,26 @@
+{
+  "paperclip": {
+    "url": "{{ paperclip_url }}",
+    "company_id": "{{ company_id }}",
+    "company_name": "{{ company_name }}",
+    "project_name": "{{ project_name }}"
+  },
+  "approval_gates": {
+    "phase_transition": true,
+    "budget_threshold_cents": 100000,
+    "high_risk_operations": true
+  },
+  "budget": {
+    "monthly_cents": {{ project_budget_cents }},
+    "auto_approval_under_cents": 50000
+  },
+  "audit": {
+    "enabled": true,
+    "log_level": "info"
+  },
+  "phase_control": {
+    "enabled": true,
+    "handoff_required": true,
+    "parallel_groups": true
+  }
+}

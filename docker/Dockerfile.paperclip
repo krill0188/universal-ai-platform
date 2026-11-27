@@ -1,0 +1,21 @@
+# Paperclip Custom Dockerfile
+FROM paperclipai/server:latest
+
+# 추가 도구 설치
+USER root
+RUN apt-get update && apt-get install -y \
+    curl \
+    jq \
+    postgresql-client \
+    redis-tools \
+    && rm -rf /var/lib/apt/lists/*
+
+USER node
+WORKDIR /app
+
+# 헬스체크 강화
+HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
+    CMD curl -f http://localhost:3001/api/liveness || exit 1
+
+EXPOSE 3001
+CMD ["node", "dist/index.js"]
