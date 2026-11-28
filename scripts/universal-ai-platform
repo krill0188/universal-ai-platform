@@ -1,0 +1,6 @@
+#!/bin/bash
+# Universal AI Platform CLI Wrapper
+# Add ~/.hermes/skills/universal-ai-platform/scripts to PATH or symlink this to ~/.local/bin/
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+exec python3 "$SCRIPT_DIR/universal_cli.py" "$@"
